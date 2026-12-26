@@ -18,6 +18,12 @@ def test_ranked_feed_beats_newest_and_random(seed):
     assert result["ranked"] > 1.2 * result["random"]
 
 
+def test_best_feed_is_not_beaten(app):
+    world, posts, model, rng = app
+    result = compare(world, posts, model, rng)
+    assert result["best"] >= max(result.values())
+
+
 def test_feed_is_sorted_and_only_from_followed_accounts(app):
     world, posts, model, _ = app
     for user in range(20):

@@ -29,11 +29,12 @@ def rank(world, posts, model, user, size=10):
 
 def compare(world, posts, model, rng, size=10):
     """Average real like chance of the top posts, for each way of ordering them."""
-    totals = {"ranked": 0, "newest": 0, "random": 0}
+    totals = {"best": 0, "ranked": 0, "newest": 0, "random": 0}
     users = len(world.quality)
     for user in range(users):
         post = candidates(world, posts, user)
         feeds = {
+            "best": post[np.argsort(-like_chance(world, posts, user, post))[:size]],
             "ranked": rank(world, posts, model, user, size)[0],
             "newest": post[np.argsort(posts.age[post])[:size]],
             "random": rng.choice(post, size, replace=False),
