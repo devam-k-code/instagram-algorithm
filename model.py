@@ -11,22 +11,21 @@ def like_rate(index, liked, shape):
     return (likes + 5 * liked.mean()) / (views + 5)
 
 
-class LikeModel:
+class Model:
     """Logistic regression on what the app can actually see."""
 
-    def fit(self, posts, views, users):
-        user, post, liked, _ = views
+    def fit(self, posts, user, post, labels, users):
         # rates come from the first half and training from the second,
-        # otherwise a like would help predict itself
+        # otherwise an interaction would help predict itself
         half = len(user) // 2
-        u, p, y = user[:half], post[:half], liked[:half]
+        u, p, y = user[:half], post[:half], labels[:half]
         self.topic_rate = like_rate((u, posts.topic[p]), y, (users, len(TOPICS)))
         self.author_rate = like_rate(posts.author[p], y, users)
 
         x = self.features(posts, user[half:], post[half:])
         self.mean, self.std = x.mean(axis=0), x.std(axis=0)
         x = self.prepare(x)
-        y = liked[half:]
+        y = labels[half:]
         self.weights = np.zeros(x.shape[1])
         for _ in range(500):
             self.weights -= 0.5 * x.T @ (sigmoid(x @ self.weights) - y) / len(y)
@@ -43,6 +42,6 @@ class LikeModel:
         return np.column_stack([np.ones(len(x)), (x - self.mean) / self.std])
 
     def predict(self, posts, user, post):
-        """Chance that this user likes each of these posts."""
+        """Chance of the interaction for each post."""
         user = np.full(len(post), user)
         return sigmoid(self.prepare(self.features(posts, user, post)) @ self.weights)

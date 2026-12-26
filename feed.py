@@ -2,18 +2,22 @@ import argparse
 
 import numpy as np
 
-from model import LikeModel
+from model import Model
 from sim import TOPICS, like_chance, make_posts, make_world, simulate_views
+
+WEIGHTS = (0.4, 0.6)  # likes, comments
 
 
 def setup(seed=0):
     rng = np.random.default_rng(seed)
     world = make_world(rng)
     old_posts = make_posts(world, rng)
-    views = simulate_views(world, old_posts, rng)
-    model = LikeModel().fit(old_posts, views, len(world.quality))
+    user, post, liked, commented = simulate_views(world, old_posts, rng)
+    users = len(world.quality)
+    likes = Model().fit(old_posts, user, post, liked, users)
+    comments = Model().fit(old_posts, user, post, commented, users)
     # rank posts the model has never seen
-    return world, make_posts(world, rng), model, rng
+    return world, make_posts(world, rng), (likes, comments), rng
 
 
 def candidates(world, posts, user):
@@ -28,10 +32,12 @@ def candidates(world, posts, user):
 
 def rank(world, posts, model, user, size=10):
     post = candidates(world, posts, user)
-    chance = model.predict(posts, user, post)
+    likes, comments = model
+    score = (WEIGHTS[0] * likes.predict(posts, user, post)
+             + WEIGHTS[1] * comments.predict(posts, user, post))
     order = []
     counts = {}
-    for i in np.argsort(-chance):
+    for i in np.argsort(-score):
         if len(order) >= size:
             break
         author = posts.author[post[i]]
@@ -39,7 +45,7 @@ def rank(world, posts, model, user, size=10):
         if count < 2:
             order.append(i)
             counts[author] = count + 1
-    return post[order], chance[order]
+    return post[order], score[order]
 
 
 def compare(world, posts, model, rng, size=10):
@@ -70,11 +76,11 @@ def main():
 
     likes = np.argsort(-world.interests[args.user])[:3]
     print(f"user {args.user} is into {', '.join(TOPICS[t] for t in likes)}\n")
-    for i, (post, chance) in enumerate(zip(*rank(world, posts, model, args.user)), 1):
+    for i, (post, score) in enumerate(zip(*rank(world, posts, model, args.user)), 1):
         author = posts.author[post]
         label = "" if world.follows[args.user, author] else "  suggested"
         print(f"{i:2}. {TOPICS[posts.topic[post]]:8} by user{author:<4} "
-              f"{posts.age[post]:3.0f}h ago  {chance:4.0%} like{label}")
+              f"{posts.age[post]:3.0f}h ago  score {score:.3f}{label}")
 
     print("\nchance of a like per post, all users:")
     for name, value in compare(world, posts, model, rng).items():

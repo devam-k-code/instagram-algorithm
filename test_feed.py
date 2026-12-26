@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from feed import candidates, compare, main, rank, setup
+from feed import WEIGHTS, candidates, compare, main, rank, setup
 from model import like_rate
 from sim import simulate_views
 
@@ -42,6 +42,20 @@ def test_feed_is_sorted_and_includes_suggestions_as_candidates(app):
         assert ((chance > 0) & (chance < 1)).all()
 
 
+def test_rank_combines_like_and_comment_predictions(app):
+    world, posts, model, _ = app
+    likes, comments = model
+    post = candidates(world, posts, 0)
+    liked = likes.predict(posts, 0, post)
+    commented = comments.predict(posts, 0, post)
+    assert 0 < commented.mean() < liked.mean()
+    expected = WEIGHTS[0] * liked + WEIGHTS[1] * commented
+    feed, scores = rank(world, posts, model, 0, size=2)
+    top = np.argsort(-expected)[:2]
+    np.testing.assert_array_equal(feed, post[top])
+    np.testing.assert_allclose(scores, expected[top])
+
+
 def test_printed_suggestions(app, monkeypatch, capsys):
     world, posts, _, _ = app
     post = candidates(world, posts, 0)
@@ -53,6 +67,7 @@ def test_printed_suggestions(app, monkeypatch, capsys):
     monkeypatch.setattr("feed.compare", lambda *args: {})
     main()
     lines = [line for line in capsys.readouterr().out.splitlines() if "by user" in line]
+    assert "score 0.500" in lines[0]
     assert "suggested" not in lines[0]
     assert "suggested" in lines[1]
 
