@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from feed import compare, rank, setup
+from feed import candidates, compare, main, rank, setup
 from model import like_rate
 
 
@@ -24,15 +24,36 @@ def test_best_feed_is_not_beaten(app):
     assert result["best"] >= max(result.values())
 
 
-def test_feed_is_sorted_and_only_from_followed_accounts(app):
+def test_feed_is_sorted_and_includes_suggestions_as_candidates(app):
     world, posts, model, _ = app
     for user in range(20):
+        post = candidates(world, posts, user)
+        followed = np.flatnonzero(world.follows[user, posts.author])
+        assert set(followed) <= set(post)
+        assert len(post) == len(set(post)) == len(followed) + 30
+        assert user not in posts.author[post]
+
         feed, chance = rank(world, posts, model, user)
         assert len(set(feed)) == 10
         assert np.bincount(posts.author[feed]).max() <= 2
-        assert world.follows[user, posts.author[feed]].all()
+        assert set(feed) <= set(post)
         assert (np.diff(chance) <= 0).all()
         assert ((chance > 0) & (chance < 1)).all()
+
+
+def test_printed_suggestions(app, monkeypatch, capsys):
+    world, posts, _, _ = app
+    post = candidates(world, posts, 0)
+    followed = world.follows[0, posts.author[post]]
+    pair = [post[followed][0], post[~followed][0]]
+    monkeypatch.setattr("sys.argv", ["feed.py"])
+    monkeypatch.setattr("feed.setup", lambda seed: app)
+    monkeypatch.setattr("feed.rank", lambda *args: (pair, [0.5, 0.4]))
+    monkeypatch.setattr("feed.compare", lambda *args: {})
+    main()
+    lines = [line for line in capsys.readouterr().out.splitlines() if "by user" in line]
+    assert "suggested" not in lines[0]
+    assert "suggested" in lines[1]
 
 
 def test_nobody_follows_themselves(app):

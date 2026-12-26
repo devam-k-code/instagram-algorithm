@@ -17,7 +17,13 @@ def setup(seed=0):
 
 
 def candidates(world, posts, user):
-    return np.flatnonzero(world.follows[user, posts.author])
+    followed = world.follows[user, posts.author]
+    other = posts.author != user
+    pool = np.flatnonzero(other & ~followed)
+    # Keep the same suggestions for each ordering in compare().
+    rng = np.random.default_rng(user)
+    suggested = rng.choice(pool, min(30, len(pool)), replace=False)
+    return np.concatenate((np.flatnonzero(other & followed), suggested))
 
 
 def rank(world, posts, model, user, size=10):
@@ -65,8 +71,10 @@ def main():
     likes = np.argsort(-world.interests[args.user])[:3]
     print(f"user {args.user} is into {', '.join(TOPICS[t] for t in likes)}\n")
     for i, (post, chance) in enumerate(zip(*rank(world, posts, model, args.user)), 1):
-        print(f"{i:2}. {TOPICS[posts.topic[post]]:8} by user{posts.author[post]:<4} "
-              f"{posts.age[post]:3.0f}h ago  {chance:4.0%} like")
+        author = posts.author[post]
+        label = "" if world.follows[args.user, author] else "  suggested"
+        print(f"{i:2}. {TOPICS[posts.topic[post]]:8} by user{author:<4} "
+              f"{posts.age[post]:3.0f}h ago  {chance:4.0%} like{label}")
 
     print("\nchance of a like per post, all users:")
     for name, value in compare(world, posts, model, rng).items():
