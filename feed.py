@@ -23,7 +23,16 @@ def candidates(world, posts, user):
 def rank(world, posts, model, user, size=10):
     post = candidates(world, posts, user)
     chance = model.predict(posts, user, post)
-    order = np.argsort(-chance)[:size]
+    order = []
+    counts = {}
+    for i in np.argsort(-chance):
+        if len(order) >= size:
+            break
+        author = posts.author[post[i]]
+        count = counts.get(author, 0)
+        if count < 2:
+            order.append(i)
+            counts[author] = count + 1
     return post[order], chance[order]
 
 

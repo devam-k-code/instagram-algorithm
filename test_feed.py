@@ -29,6 +29,7 @@ def test_feed_is_sorted_and_only_from_followed_accounts(app):
     for user in range(20):
         feed, chance = rank(world, posts, model, user)
         assert len(set(feed)) == 10
+        assert np.bincount(posts.author[feed]).max() <= 2
         assert world.follows[user, posts.author[feed]].all()
         assert (np.diff(chance) <= 0).all()
         assert ((chance > 0) & (chance < 1)).all()
