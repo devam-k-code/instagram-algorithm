@@ -15,7 +15,7 @@ class LikeModel:
     """Logistic regression on what the app can actually see."""
 
     def fit(self, posts, views, users):
-        user, post, liked = views
+        user, post, liked, _ = views
         # rates come from the first half and training from the second,
         # otherwise a like would help predict itself
         half = len(user) // 2

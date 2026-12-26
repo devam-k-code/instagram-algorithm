@@ -3,6 +3,7 @@ import pytest
 
 from feed import candidates, compare, main, rank, setup
 from model import like_rate
+from sim import simulate_views
 
 
 @pytest.fixture(scope="module")
@@ -54,6 +55,13 @@ def test_printed_suggestions(app, monkeypatch, capsys):
     lines = [line for line in capsys.readouterr().out.splitlines() if "by user" in line]
     assert "suggested" not in lines[0]
     assert "suggested" in lines[1]
+
+
+def test_comments_are_rarer_than_likes(app):
+    world, posts, _, _ = app
+    _, _, liked, commented = simulate_views(world, posts, np.random.default_rng(1))
+    assert commented.shape == liked.shape
+    assert 0 < commented.mean() < liked.mean()
 
 
 def test_nobody_follows_themselves(app):

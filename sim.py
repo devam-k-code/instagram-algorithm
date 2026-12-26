@@ -53,5 +53,8 @@ def simulate_views(world, posts, rng, n=40000):
     user, post = np.nonzero(world.follows[:, posts.author])
     pick = rng.integers(len(user), size=n)
     user, post = user[pick], post[pick]
-    liked = rng.random(n) < like_chance(world, posts, user, post)
-    return user, post, liked
+    chance = like_chance(world, posts, user, post)
+    liked = rng.random(n) < chance
+    comment_chance = 0.2 * chance
+    commented = rng.random(n) < comment_chance
+    return user, post, liked, commented
