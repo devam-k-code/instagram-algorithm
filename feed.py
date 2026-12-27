@@ -58,7 +58,7 @@ def compare(world, posts, model, rng, size=10):
             "best": post[np.argsort(-like_chance(world, posts, user, post))[:size]],
             "ranked": rank(world, posts, model, user, size)[0],
             "newest": post[np.argsort(posts.age[post])[:size]],
-            "random": rng.choice(post, size, replace=False),
+            "random": rng.choice(post, min(size, len(post)), replace=False),
         }
         for name, feed in feeds.items():
             totals[name] += like_chance(world, posts, user, feed).mean() / users

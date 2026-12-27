@@ -3,7 +3,7 @@ import pytest
 
 from feed import WEIGHTS, calibration, candidates, compare, main, rank, setup
 from model import Model, like_rate
-from sim import Posts, simulate_views
+from sim import Posts, make_posts, make_world, simulate_views
 
 
 @pytest.fixture(scope="module")
@@ -23,6 +23,15 @@ def test_best_feed_is_not_beaten(app):
     world, posts, model, rng = app
     result = compare(world, posts, model, rng)
     assert result["best"] >= max(result.values())
+
+
+def test_compare_with_fewer_candidates_than_feed_size(app):
+    _, _, model, _ = app
+    rng = np.random.default_rng(1)
+    world = make_world(rng, users=3, follows=1)
+    posts = make_posts(world, rng, per_user=2)
+    result = compare(world, posts, model, rng, size=10)
+    assert result["random"] == pytest.approx(result["best"])
 
 
 def test_feed_is_sorted_and_includes_suggestions_as_candidates(app):
