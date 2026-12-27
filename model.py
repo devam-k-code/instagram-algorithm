@@ -24,6 +24,7 @@ class Model:
 
         x = self.features(posts, user[half:], post[half:])
         self.mean, self.std = x.mean(axis=0), x.std(axis=0)
+        self.std[self.std == 0] = 1
         x = self.prepare(x)
         y = labels[half:]
         self.weights = np.zeros(x.shape[1])

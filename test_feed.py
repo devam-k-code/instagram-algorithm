@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 
 from feed import WEIGHTS, calibration, candidates, compare, main, rank, setup
-from model import like_rate
-from sim import simulate_views
+from model import Model, like_rate
+from sim import Posts, simulate_views
 
 
 @pytest.fixture(scope="module")
@@ -96,6 +96,15 @@ def test_nobody_follows_themselves(app):
 def test_same_seed_gives_same_feed(app):
     world, posts, model, _ = setup(seed=1)
     assert (rank(world, posts, model, 0)[0] == rank(*app[:3], 0)[0]).all()
+
+
+def test_predictions_are_finite_when_posts_have_the_same_age():
+    posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([5, 5]))
+    user = np.zeros(4, dtype=int)
+    post = np.array([0, 1, 0, 1])
+    liked = np.array([True, False, True, False])
+    model = Model().fit(posts, user, post, liked, users=3)
+    assert np.isfinite(model.predict(posts, 0, np.arange(2))).all()
 
 
 def test_like_rate_pulls_small_groups_to_the_average():
