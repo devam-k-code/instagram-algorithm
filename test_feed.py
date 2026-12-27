@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from feed import WEIGHTS, candidates, compare, main, rank, setup
+from feed import WEIGHTS, calibration, candidates, compare, main, rank, setup
 from model import like_rate
 from sim import simulate_views
 
@@ -54,6 +54,16 @@ def test_rank_combines_like_and_comment_predictions(app):
     top = np.argsort(-expected)[:2]
     np.testing.assert_array_equal(feed, post[top])
     np.testing.assert_allclose(scores, expected[top])
+
+
+def test_calibration_groups_by_predicted_like_chance(app, monkeypatch):
+    world, posts, model, _ = app
+    users = len(world.quality)
+    monkeypatch.setattr("feed.candidates", lambda world, posts, user: np.arange(4))
+    monkeypatch.setattr(model[0], "predict", lambda *args: np.array([0, 0.2, 0.75, 1]))
+    monkeypatch.setattr("feed.like_chance", lambda *args: np.array([0.8, 0.4, 0.1, 0.3]))
+    result = calibration(world, posts, model, bins=4)
+    np.testing.assert_allclose(result, [(2 * users, 0.1, 0.6), (2 * users, 0.875, 0.2)])
 
 
 def test_printed_suggestions(app, monkeypatch, capsys):

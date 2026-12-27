@@ -65,6 +65,22 @@ def compare(world, posts, model, rng, size=10):
     return totals
 
 
+def calibration(world, posts, model, bins=10):
+    """Count, mean prediction and mean real like chance for each nonempty bucket."""
+    likes, _ = model
+    count = np.zeros(bins, dtype=int)
+    predicted = np.zeros(bins)
+    real = np.zeros(bins)
+    for user in range(len(world.quality)):
+        post = candidates(world, posts, user)
+        chance = likes.predict(posts, user, post)
+        bucket = np.minimum((chance * bins).astype(int), bins - 1)
+        np.add.at(count, bucket, 1)
+        np.add.at(predicted, bucket, chance)
+        np.add.at(real, bucket, like_chance(world, posts, user, post))
+    return [(n, predicted[i] / n, real[i] / n) for i, n in enumerate(count) if n]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Show one simulated user's feed")
     parser.add_argument("--user", type=int, default=0)
