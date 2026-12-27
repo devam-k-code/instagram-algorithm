@@ -128,6 +128,20 @@ def test_same_seed_gives_same_feed(app):
     assert (rank(world, posts, model, 0)[0] == rank(*app[:3], 0)[0]).all()
 
 
+def test_second_half_labels_do_not_affect_topic_or_author_rates():
+    posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([2, 5]))
+    user = np.zeros(4, dtype=int)
+    post = np.array([0, 1, 0, 1])
+    liked = np.array([True, False, False, False])
+    changed = liked.copy()
+    changed[len(liked) // 2:] = True
+
+    first = Model().fit(posts, user, post, liked, users=3)
+    second = Model().fit(posts, user, post, changed, users=3)
+    np.testing.assert_array_equal(first.topic_rate, second.topic_rate)
+    np.testing.assert_array_equal(first.author_rate, second.author_rate)
+
+
 def test_predictions_are_finite_when_posts_have_the_same_age():
     posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([5, 5]))
     user = np.zeros(4, dtype=int)
