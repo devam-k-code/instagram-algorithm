@@ -31,6 +31,14 @@ def test_make_world_rejects_invalid_follows(follows):
         make_world(np.random.default_rng(1), users=3, follows=follows)
 
 
+def test_simulate_views_rejects_no_followed_posts():
+    rng = np.random.default_rng(1)
+    world = make_world(rng, users=3, follows=0)
+    posts = make_posts(world, rng)
+    with pytest.raises(ValueError, match="no followed posts"):
+        simulate_views(world, posts, rng)
+
+
 @pytest.mark.parametrize("follows", [0, 2])
 def test_make_world_follow_limits(follows):
     world = make_world(np.random.default_rng(1), users=3, follows=follows)

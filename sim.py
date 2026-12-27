@@ -54,6 +54,8 @@ def like_chance(world, posts, user, post):
 def simulate_views(world, posts, rng, n=40000):
     """Random users see random posts from accounts they follow."""
     user, post = np.nonzero(world.follows[:, posts.author])
+    if len(user) == 0:
+        raise ValueError("no followed posts available to simulate views")
     pick = rng.integers(len(user), size=n)
     user, post = user[pick], post[pick]
     chance = like_chance(world, posts, user, post)
