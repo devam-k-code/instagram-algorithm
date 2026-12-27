@@ -113,6 +113,16 @@ def test_calibration_groups_by_predicted_like_chance(app, monkeypatch):
     result = calibration(world, posts, model, bins=4)
     np.testing.assert_allclose(result, [(2 * users, 0.1, 0.6), (2 * users, 0.875, 0.2)])
 
+    result = calibration(world, posts, model, bins=1)
+    np.testing.assert_allclose(result, [(4 * users, 0.4875, 0.4)])
+
+
+@pytest.mark.parametrize("bins", [0, -1])
+def test_calibration_rejects_nonpositive_bins(app, bins):
+    world, posts, model, _ = app
+    with pytest.raises(ValueError, match="bins must be positive"):
+        calibration(world, posts, model, bins=bins)
+
 
 def test_printed_suggestions(app, monkeypatch, capsys):
     world, posts, _, _ = app

@@ -73,6 +73,8 @@ def compare(world, posts, model, rng, size=10):
 
 def calibration(world, posts, model, bins=10):
     """Count, mean prediction and mean real like chance for each nonempty bucket."""
+    if bins <= 0:
+        raise ValueError("bins must be positive")
     likes, _ = model
     count = np.zeros(bins, dtype=int)
     predicted = np.zeros(bins)
