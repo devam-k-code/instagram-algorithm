@@ -25,6 +25,19 @@ def test_best_feed_is_not_beaten(app):
     assert result["best"] >= max(result.values())
 
 
+@pytest.mark.parametrize("follows", [-1, 3, 4])
+def test_make_world_rejects_invalid_follows(follows):
+    with pytest.raises(ValueError, match="follows"):
+        make_world(np.random.default_rng(1), users=3, follows=follows)
+
+
+@pytest.mark.parametrize("follows", [0, 2])
+def test_make_world_follow_limits(follows):
+    world = make_world(np.random.default_rng(1), users=3, follows=follows)
+    assert (world.follows.sum(axis=1) == follows).all()
+    assert not world.follows.diagonal().any()
+
+
 def test_compare_with_fewer_candidates_than_feed_size(app):
     _, _, model, _ = app
     rng = np.random.default_rng(1)

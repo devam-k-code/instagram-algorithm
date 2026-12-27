@@ -26,6 +26,9 @@ def sigmoid(x):
 
 
 def make_world(rng, users=200, follows=30):
+    if follows < 0 or follows >= users:
+        raise ValueError("follows must be nonnegative and less than users")
+
     interests = rng.dirichlet(np.full(len(TOPICS), 0.4), size=users)
     quality = rng.normal(size=users)
     # people mostly follow accounts that share their interests
