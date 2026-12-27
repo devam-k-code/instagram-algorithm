@@ -3,7 +3,7 @@ import pytest
 
 from feed import WEIGHTS, calibration, candidates, compare, main, rank, setup
 from model import Model, like_rate
-from sim import Posts, make_posts, make_world, simulate_views
+from sim import Posts, like_chance, make_posts, make_world, simulate_views
 
 
 @pytest.fixture(scope="module")
@@ -53,6 +53,24 @@ def test_compare_with_fewer_candidates_than_feed_size(app):
     posts = make_posts(world, rng, per_user=2)
     result = compare(world, posts, model, rng, size=10)
     assert result["random"] == pytest.approx(result["best"])
+
+
+def test_compare_skips_users_without_candidates(app):
+    _, _, model, _ = app
+    rng = np.random.default_rng(1)
+    world = make_world(rng, users=3, follows=1)
+    posts = Posts(author=np.array([0]), topic=np.array([0]), age=np.array([2]))
+    expected = np.mean([like_chance(world, posts, user, 0) for user in (1, 2)])
+    result = compare(world, posts, model, rng)
+    for name in ("best", "ranked", "newest", "random"):
+        assert result[name] == pytest.approx(expected)
+
+
+def test_compare_without_candidates(app):
+    world, _, model, rng = app
+    posts = make_posts(world, rng, per_user=0)
+    result = compare(world, posts, model, rng)
+    assert result == {"best": 0, "ranked": 0, "newest": 0, "random": 0}
 
 
 def test_feed_is_sorted_and_includes_suggestions_as_candidates(app):
