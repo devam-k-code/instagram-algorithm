@@ -128,6 +128,16 @@ def test_same_seed_gives_same_feed(app):
     assert (rank(world, posts, model, 0)[0] == rank(*app[:3], 0)[0]).all()
 
 
+@pytest.mark.parametrize("views", [0, 1])
+def test_fit_rejects_too_few_views(views):
+    posts = Posts(author=np.array([1]), topic=np.array([0]), age=np.array([2]))
+    user = np.zeros(views, dtype=int)
+    post = np.zeros(views, dtype=int)
+    liked = np.zeros(views, dtype=bool)
+    with pytest.raises(ValueError, match="at least two training views"):
+        Model().fit(posts, user, post, liked, users=2)
+
+
 def test_second_half_labels_do_not_affect_topic_or_author_rates():
     posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([2, 5]))
     user = np.zeros(4, dtype=int)

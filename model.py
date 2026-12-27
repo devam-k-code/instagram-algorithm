@@ -15,6 +15,9 @@ class Model:
     """Logistic regression on what the app can actually see."""
 
     def fit(self, posts, user, post, labels, users):
+        if len(user) < 2:
+            raise ValueError("fit requires at least two training views")
+
         # rates come from the first half and training from the second,
         # otherwise an interaction would help predict itself
         half = len(user) // 2
