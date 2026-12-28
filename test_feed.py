@@ -133,6 +133,14 @@ def test_calibration_rejects_nonpositive_bins(app, bins):
         calibration(world, posts, model, bins=bins)
 
 
+def test_negative_seed(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["feed.py", "--seed", "-1"])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 2
+    assert "--seed must be non-negative" in capsys.readouterr().err
+
+
 def test_printed_suggestions(app, monkeypatch, capsys):
     world, posts, _, _ = app
     post = candidates(world, posts, 0)

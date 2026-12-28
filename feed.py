@@ -94,6 +94,8 @@ def main():
     parser.add_argument("--user", type=int, default=0)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
+    if args.seed < 0:
+        parser.error("--seed must be non-negative")
     world, posts, model, rng = setup(args.seed)
     if not 0 <= args.user < len(world.quality):
         parser.error(f"--user must be between 0 and {len(world.quality) - 1}")
