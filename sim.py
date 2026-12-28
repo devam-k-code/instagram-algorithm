@@ -22,7 +22,8 @@ class Posts:
 
 
 def sigmoid(x):
-    return 1 / (1 + np.exp(-x))
+    x = np.asarray(x, dtype=float)
+    return np.exp(-np.logaddexp(0, -x))
 
 
 def make_world(rng, users=200, follows=30):

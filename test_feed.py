@@ -3,7 +3,7 @@ import pytest
 
 from feed import WEIGHTS, calibration, candidates, compare, main, rank, setup
 from model import Model, like_rate
-from sim import Posts, like_chance, make_posts, make_world, simulate_views
+from sim import Posts, like_chance, make_posts, make_world, sigmoid, simulate_views
 
 
 @pytest.fixture(scope="module")
@@ -23,6 +23,12 @@ def test_best_feed_is_not_beaten(app):
     world, posts, model, rng = app
     result = compare(world, posts, model, rng)
     assert result["best"] >= max(result.values())
+
+
+def test_sigmoid_extreme_inputs():
+    with np.errstate(over="raise"):
+        probs = sigmoid(np.array([-1000, 1000]))
+    np.testing.assert_array_equal(probs, [0.0, 1.0])
 
 
 @pytest.mark.parametrize("follows", [-1, 3, 4])
