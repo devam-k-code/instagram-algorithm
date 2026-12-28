@@ -31,6 +31,8 @@ def candidates(world, posts, user):
 
 
 def rank(world, posts, model, user, size=10):
+    if size <= 0:
+        raise ValueError("size must be positive")
     post = candidates(world, posts, user)
     likes, comments = model
     score = (WEIGHTS[0] * likes.predict(posts, user, post)
@@ -50,6 +52,8 @@ def rank(world, posts, model, user, size=10):
 
 def compare(world, posts, model, rng, size=10):
     """Average real like chance of the top posts, for each way of ordering them."""
+    if size <= 0:
+        raise ValueError("size must be positive")
     totals = {"best": 0, "ranked": 0, "newest": 0, "random": 0}
     count = 0
     for user in range(len(world.quality)):

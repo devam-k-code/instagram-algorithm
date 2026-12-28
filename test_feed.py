@@ -46,6 +46,20 @@ def test_make_world_follow_limits(follows):
     assert not world.follows.diagonal().any()
 
 
+@pytest.mark.parametrize("size", [0, -1])
+def test_rank_rejects_nonpositive_size(app, size):
+    world, posts, model, _ = app
+    with pytest.raises(ValueError, match="size must be positive"):
+        rank(world, posts, model, 0, size=size)
+
+
+@pytest.mark.parametrize("size", [0, -1])
+def test_compare_rejects_nonpositive_size(app, size):
+    world, posts, model, rng = app
+    with pytest.raises(ValueError, match="size must be positive"):
+        compare(world, posts, model, rng, size=size)
+
+
 def test_compare_with_fewer_candidates_than_feed_size(app):
     _, _, model, _ = app
     rng = np.random.default_rng(1)
