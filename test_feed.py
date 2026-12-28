@@ -203,6 +203,19 @@ def test_negative_seed(monkeypatch, capsys):
     assert "--seed must be non-negative" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("user", [-1, 200])
+def test_invalid_user_before_setup(user, monkeypatch, capsys):
+    def fail_setup(seed):
+        pytest.fail("setup called for an invalid user")
+
+    monkeypatch.setattr("feed.setup", fail_setup)
+    monkeypatch.setattr("sys.argv", ["feed.py", "--user", str(user)])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 2
+    assert "--user must be between 0 and 199" in capsys.readouterr().err
+
+
 def test_printed_suggestions(app, monkeypatch, capsys):
     world, posts, _, _ = app
     post = candidates(world, posts, 0)

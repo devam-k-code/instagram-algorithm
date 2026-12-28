@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+DEFAULT_USERS = 200
 TOPICS = ["food", "travel", "fitness", "memes", "music", "fashion", "gaming", "pets"]
 
 
@@ -26,7 +27,7 @@ def sigmoid(x):
     return np.exp(-np.logaddexp(0, -x))
 
 
-def make_world(rng, users=200, follows=30):
+def make_world(rng, users=DEFAULT_USERS, follows=30):
     if follows < 0 or follows >= users:
         raise ValueError("follows must be nonnegative and less than users")
 

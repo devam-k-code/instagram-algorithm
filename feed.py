@@ -3,7 +3,7 @@ import argparse
 import numpy as np
 
 from model import Model
-from sim import TOPICS, like_chance, make_posts, make_world, simulate_views
+from sim import DEFAULT_USERS, TOPICS, like_chance, make_posts, make_world, simulate_views
 
 WEIGHTS = (0.4, 0.6)  # likes, comments
 
@@ -102,10 +102,10 @@ def main():
     args = parser.parse_args()
     if args.seed < 0:
         parser.error("--seed must be non-negative")
-    world, posts, model, rng = setup(args.seed)
-    if not 0 <= args.user < len(world.quality):
-        parser.error(f"--user must be between 0 and {len(world.quality) - 1}")
+    if not 0 <= args.user < DEFAULT_USERS:
+        parser.error(f"--user must be between 0 and {DEFAULT_USERS - 1}")
 
+    world, posts, model, rng = setup(args.seed)
     likes = np.argsort(-world.interests[args.user])[:3]
     print(f"user {args.user} is into {', '.join(TOPICS[t] for t in likes)}\n")
     for i, (post, score) in enumerate(zip(*rank(world, posts, model, args.user)), 1):
