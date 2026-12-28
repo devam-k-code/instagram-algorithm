@@ -93,6 +93,20 @@ def test_compare_with_fewer_candidates_than_feed_size(app):
     assert result["random"] == pytest.approx(result["best"])
 
 
+def test_compare_matches_ranked_length_after_author_cap(app):
+    _, _, model, _ = app
+    world = make_world(np.random.default_rng(1), users=2, follows=1)
+    posts = Posts(author=np.ones(5, dtype=int), topic=np.zeros(5, dtype=int),
+                  age=np.array([1, 2, 12, 24, 48]))
+    chance = like_chance(world, posts, 0, np.arange(5))
+    sample = np.random.default_rng(1).choice(5, 2, replace=False)
+    result = compare(world, posts, model, np.random.default_rng(1))
+    assert result["best"] == pytest.approx(chance[:2].mean())
+    assert result["best"] >= result["ranked"]
+    assert result["newest"] == pytest.approx(chance[:2].mean())
+    assert result["random"] == pytest.approx(chance[sample].mean())
+
+
 def test_compare_skips_users_without_candidates(app):
     _, _, model, _ = app
     rng = np.random.default_rng(1)
