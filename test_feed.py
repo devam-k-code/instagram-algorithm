@@ -178,6 +178,16 @@ def test_calibration_groups_by_predicted_like_chance(app, monkeypatch):
     np.testing.assert_allclose(result, [(4 * users, 0.4875, 0.4)])
 
 
+def test_calibration_bin_boundaries(app, monkeypatch):
+    world, posts, model, _ = app
+    users = len(world.quality)
+    monkeypatch.setattr("feed.candidates", lambda world, posts, user: np.arange(3))
+    monkeypatch.setattr(model[0], "predict", lambda *args: np.array([0, 0.5, 1]))
+    monkeypatch.setattr("feed.like_chance", lambda *args: np.array([0.8, 0.2, 0.4]))
+    result = calibration(world, posts, model, bins=2)
+    np.testing.assert_allclose(result, [(users, 0, 0.8), (2 * users, 0.75, 0.3)])
+
+
 @pytest.mark.parametrize("bins", [0, -1])
 def test_calibration_rejects_nonpositive_bins(app, bins):
     world, posts, model, _ = app
