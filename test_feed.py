@@ -37,6 +37,15 @@ def test_make_world_rejects_invalid_follows(follows):
         make_world(np.random.default_rng(1), users=3, follows=follows)
 
 
+def test_simulate_views_only_shows_followed_authors():
+    rng = np.random.default_rng(1)
+    world = make_world(rng, users=10, follows=3)
+    posts = make_posts(world, rng)
+    user, post, _, _ = simulate_views(world, posts, rng, n=100)
+    assert len(user) == len(post) == 100
+    assert world.follows[user, posts.author[post]].all()
+
+
 def test_simulate_views_rejects_no_followed_posts():
     rng = np.random.default_rng(1)
     world = make_world(rng, users=3, follows=0)
