@@ -15,6 +15,8 @@ class Model:
     """Logistic regression on what the app can actually see."""
 
     def fit(self, posts, user, post, labels, users):
+        if not len(user) == len(post) == len(labels):
+            raise ValueError("user, post and labels must have the same length")
         if len(user) < 2:
             raise ValueError("fit requires at least two training views")
 

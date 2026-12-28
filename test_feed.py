@@ -197,6 +197,16 @@ def test_fit_rejects_too_few_views(views):
         Model().fit(posts, user, post, liked, users=2)
 
 
+@pytest.mark.parametrize("n_user, n_post, n_labels", [(2, 3, 3), (3, 2, 3), (3, 3, 2)])
+def test_fit_rejects_mismatched_lengths(n_user, n_post, n_labels):
+    posts = Posts(author=np.array([1]), topic=np.array([0]), age=np.array([2]))
+    user = np.zeros(n_user, dtype=int)
+    post = np.zeros(n_post, dtype=int)
+    labels = np.zeros(n_labels, dtype=bool)
+    with pytest.raises(ValueError, match="same length"):
+        Model().fit(posts, user, post, labels, users=2)
+
+
 def test_second_half_labels_do_not_affect_topic_or_author_rates():
     posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([2, 5]))
     user = np.zeros(4, dtype=int)
