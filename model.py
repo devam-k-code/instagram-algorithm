@@ -19,6 +19,10 @@ class Model:
             raise ValueError("user, post and labels must have the same length")
         if len(user) < 2:
             raise ValueError("fit requires at least two training views")
+        if np.min(user) < 0:
+            raise ValueError("user IDs must be non-negative")
+        if np.min(post) < 0:
+            raise ValueError("post IDs must be non-negative")
 
         # rates come from the first half and training from the second,
         # otherwise an interaction would help predict itself

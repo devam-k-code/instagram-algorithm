@@ -245,6 +245,19 @@ def test_fit_rejects_mismatched_lengths(n_user, n_post, n_labels):
         Model().fit(posts, user, post, labels, users=2)
 
 
+@pytest.mark.parametrize("user, post, field", [
+    ([-1, 0], [0, 0], "user"),
+    ([0, -1], [0, 0], "user"),
+    ([0, 0], [-1, 0], "post"),
+    ([0, 0], [0, -1], "post"),
+])
+def test_fit_rejects_negative_ids(user, post, field):
+    posts = Posts(author=np.array([1]), topic=np.array([0]), age=np.array([2]))
+    liked = np.array([True, False])
+    with pytest.raises(ValueError, match=field):
+        Model().fit(posts, np.array(user), np.array(post), liked, users=2)
+
+
 def test_second_half_labels_do_not_affect_topic_or_author_rates():
     posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([2, 5]))
     user = np.zeros(4, dtype=int)
