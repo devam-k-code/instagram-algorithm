@@ -73,6 +73,15 @@ def test_compare_without_candidates(app):
     assert result == {"best": 0, "ranked": 0, "newest": 0, "random": 0}
 
 
+@pytest.mark.parametrize("follows", [1, 2])
+def test_candidates_include_each_eligible_post_once_with_few_suggestions(follows):
+    rng = np.random.default_rng(1)
+    world = make_world(rng, users=3, follows=follows)
+    posts = make_posts(world, rng, per_user=2)
+    post = candidates(world, posts, 0)
+    assert sorted(post) == np.flatnonzero(posts.author != 0).tolist()
+
+
 def test_feed_is_sorted_and_includes_suggestions_as_candidates(app):
     world, posts, model, _ = app
     for user in range(20):
