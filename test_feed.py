@@ -258,6 +258,25 @@ def test_fit_rejects_negative_ids(user, post, field):
         Model().fit(posts, np.array(user), np.array(post), liked, users=2)
 
 
+@pytest.mark.parametrize("labels", [[-1, 0], [0, 2], [0.5, 1], [1, np.nan]])
+def test_fit_rejects_nonbinary_labels(labels):
+    posts = Posts(author=np.array([1]), topic=np.array([0]), age=np.array([2]))
+    user = np.zeros(2, dtype=int)
+    post = np.zeros(2, dtype=int)
+    with pytest.raises(ValueError, match="labels"):
+        Model().fit(posts, user, post, np.array(labels), users=2)
+
+
+@pytest.mark.parametrize("dtype", [bool, int, float])
+def test_fit_accepts_binary_labels(dtype):
+    posts = Posts(author=np.array([1]), topic=np.array([0]), age=np.array([2]))
+    user = np.zeros(2, dtype=int)
+    post = np.zeros(2, dtype=int)
+    labels = np.array([0, 1], dtype=dtype)
+    model = Model().fit(posts, user, post, labels, users=2)
+    assert np.isfinite(model.weights).all()
+
+
 def test_second_half_labels_do_not_affect_topic_or_author_rates():
     posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([2, 5]))
     user = np.zeros(4, dtype=int)

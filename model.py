@@ -23,6 +23,8 @@ class Model:
             raise ValueError("user IDs must be non-negative")
         if np.min(post) < 0:
             raise ValueError("post IDs must be non-negative")
+        if not np.isin(labels, [0, 1]).all():
+            raise ValueError("labels must be 0 or 1")
 
         # rates come from the first half and training from the second,
         # otherwise an interaction would help predict itself
