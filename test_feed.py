@@ -46,6 +46,15 @@ def test_make_world_follow_limits(follows):
     assert not world.follows.diagonal().any()
 
 
+def test_rank_and_calibration_with_empty_posts(app):
+    world, _, model, rng = app
+    posts = make_posts(world, rng, per_user=0)
+    assert np.issubdtype(posts.topic.dtype, np.integer)
+    feed, scores = rank(world, posts, model, 0)
+    assert len(feed) == len(scores) == 0
+    assert calibration(world, posts, model) == []
+
+
 @pytest.mark.parametrize("size", [0, -1])
 def test_rank_rejects_nonpositive_size(app, size):
     world, posts, model, _ = app

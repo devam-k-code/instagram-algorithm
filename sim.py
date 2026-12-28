@@ -42,7 +42,7 @@ def make_world(rng, users=200, follows=30):
 
 def make_posts(world, rng, per_user=5):
     author = np.repeat(np.arange(len(world.quality)), per_user)
-    topic = np.array([rng.choice(len(TOPICS), p=world.interests[a]) for a in author])
+    topic = np.array([rng.choice(len(TOPICS), p=world.interests[a]) for a in author], dtype=int)
     return Posts(author, topic, rng.uniform(0, 48, size=len(author)))
 
 
