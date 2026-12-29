@@ -1,32 +1,56 @@
 # instagram-algorithm
 
-A small version of how an Instagram-style feed gets ranked. It's based on what Instagram has said publicly about ranking: guess how likely you are to interact with each post, then sort by that.
+This is a learning project.
 
-This isn't Instagram's real code, and it isn't connected to Instagram. All the users, posts, likes and comments are simulated.
+This code is a small version of how an Instagram-style feed decides what to show you. It's based on what Instagram has said publicly: guess how likely you are to interact with each post, then put the most likely ones first.
 
-## Run it
+It isn't Instagram's real code and it isn't connected to Instagram. All the users, posts, likes and comments are simulated.
 
-```
-pip install -r requirements.txt
-python feed.py --user 7
-python -m pytest
-```
+## Results
+
+Average chance of a like on the top 10 posts, over 200 simulated users:
+
+| Feed | Chance of a like |
+| --- | --- |
+| Best possible | 31.7% |
+| Ranked | 24.9% |
+| Newest first | 11.1% |
+| Random | 7.4% |
+
+## What I found
+
+The ranked feed gets more than twice as many likes as newest first. It doesn't reach the best possible feed, because the model has to guess what someone likes from their past likes. The best possible feed gets to look at the real answer.
+
+The model is also a bit too sure of itself on the posts it likes the most. When it says there's about a 74% chance of a like, the real chance is about 67%. That only comes from 14 posts though. For most posts its guess is very close.
+
+This only shows that it works on simulated users. Real people are a lot messier.
 
 ## How it works
 
-1. `sim.py` makes 200 fake users with hidden interests. On each view, the chance of a comment is one fifth of the chance of a like.
-2. `model.py` uses separate logistic regression models to predict likes and comments. Each uses your past interaction rate for the topic, the author's overall interaction rate and the age of the post. Neither sees the hidden interests.
-3. `feed.py` takes new posts from accounts you follow and adds up to 30 random posts from accounts you don't follow as suggestions. It leaves out your own posts.
-4. It scores each post using 40% of the predicted chance of a like plus 60% of the predicted chance of a comment. It starts with the highest score and picks up to 10 posts by default. For variety, it skips an author once two of their posts are in the feed.
+- `sim.py` makes 200 fake users with hidden interests. They mostly follow accounts like them, and they like and comment on posts
+- `model.py` learns from past likes and comments with logistic regression. It uses how often you like that topic, how often people like that account, and how old the post is. It never sees the hidden interests
+- `feed.py` builds the feed:
+  - takes new posts from accounts you follow, plus up to 30 suggested ones from accounts you don't
+  - scores them as 40% chance of a like + 60% chance of a comment
+  - shows the 10 best, with at most 2 from the same account
 
-## Does it work?
+## Running it
 
-Average chance of a like on the top 10 posts, with the default seed:
+```
+python -m venv .venv
+.venv\Scripts\activate        # Windows
+source .venv/bin/activate     # Mac/Linux
+pip install -r requirements.txt
+```
 
-| feed | chance of a like |
-| --- | --- |
-| ranked | 24.9% |
-| newest first | 10.6% |
-| random | 7.5% |
+Show one user's feed and the results:
 
-This only shows it works on simulated users. Real people are a lot messier.
+```
+python feed.py --user 7
+```
+
+Run the tests:
+
+```
+python -m pytest
+```

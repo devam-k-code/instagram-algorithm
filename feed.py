@@ -24,15 +24,13 @@ def candidates(world, posts, user):
     followed = world.follows[user, posts.author]
     other = posts.author != user
     pool = np.flatnonzero(other & ~followed)
-    # Keep the same suggestions for each ordering in compare().
+    # same suggestions every time, so compare() is fair
     rng = np.random.default_rng(user)
     suggested = rng.choice(pool, min(30, len(pool)), replace=False)
     return np.concatenate((np.flatnonzero(other & followed), suggested))
 
 
 def rank(world, posts, model, user, size=10):
-    if size <= 0:
-        raise ValueError("size must be positive")
     post = candidates(world, posts, user)
     likes, comments = model
     score = (WEIGHTS[0] * likes.predict(posts, user, post)
@@ -51,9 +49,7 @@ def rank(world, posts, model, user, size=10):
 
 
 def compare(world, posts, model, rng, size=10):
-    """Average real like chance of the top posts, for each way of ordering them."""
-    if size <= 0:
-        raise ValueError("size must be positive")
+    # average real like chance of the top posts, for each way of ordering them
     totals = {"best": 0, "ranked": 0, "newest": 0, "random": 0}
     count = 0
     for user in range(len(world.quality)):
@@ -78,9 +74,8 @@ def compare(world, posts, model, rng, size=10):
 
 
 def calibration(world, posts, model, bins=10):
-    """Count, mean prediction and mean real like chance for each nonempty bucket."""
-    if bins <= 0:
-        raise ValueError("bins must be positive")
+    # when the model says 20%, do people really like it 20% of the time?
+    # returns (posts, average prediction, average real chance) for each bucket
     likes, _ = model
     count = np.zeros(bins, dtype=int)
     predicted = np.zeros(bins)
@@ -100,8 +95,6 @@ def main():
     parser.add_argument("--user", type=int, default=0)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
-    if args.seed < 0:
-        parser.error("--seed must be non-negative")
     if not 0 <= args.user < DEFAULT_USERS:
         parser.error(f"--user must be between 0 and {DEFAULT_USERS - 1}")
 

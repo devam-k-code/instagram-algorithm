@@ -1,5 +1,5 @@
-"""Fake users and posts. Interests and quality are hidden: only the simulator
-and the scoring in feed.py's compare() may look at them, never the model."""
+# fake users and posts. the model never sees interests or quality,
+# only the simulator and the scoring in feed.py do
 from dataclasses import dataclass
 
 import numpy as np
@@ -23,22 +23,19 @@ class Posts:
 
 
 def sigmoid(x):
-    x = np.asarray(x, dtype=float)
-    return np.exp(-np.logaddexp(0, -x))
+    return 1 / (1 + np.exp(-x))
 
 
 def make_world(rng, users=DEFAULT_USERS, follows=30):
-    if follows < 0 or follows >= users:
-        raise ValueError("follows must be nonnegative and less than users")
-
     interests = rng.dirichlet(np.full(len(TOPICS), 0.4), size=users)
     quality = rng.normal(size=users)
-    # people mostly follow accounts that share their interests
-    score = 3 * interests @ interests.T + rng.gumbel(size=(users, users))
-    np.fill_diagonal(score, -np.inf)
     following = np.zeros((users, users), dtype=bool)
-    top = np.argsort(-score, axis=1)[:, :follows]
-    np.put_along_axis(following, top, True, axis=1)
+    for user in range(users):
+        # people mostly follow accounts that share their interests
+        chance = np.exp(3 * interests @ interests[user])
+        chance[user] = 0   # can't follow yourself
+        picked = rng.choice(users, follows, replace=False, p=chance / chance.sum())
+        following[user, picked] = True
     return World(interests, quality, following)
 
 
@@ -54,14 +51,11 @@ def like_chance(world, posts, user, post):
 
 
 def simulate_views(world, posts, rng, n=40000):
-    """Random users see random posts from accounts they follow."""
+    # random users see random posts from accounts they follow
     user, post = np.nonzero(world.follows[:, posts.author])
-    if len(user) == 0:
-        raise ValueError("no followed posts available to simulate views")
     pick = rng.integers(len(user), size=n)
     user, post = user[pick], post[pick]
     chance = like_chance(world, posts, user, post)
     liked = rng.random(n) < chance
-    comment_chance = 0.2 * chance
-    commented = rng.random(n) < comment_chance
+    commented = rng.random(n) < 0.2 * chance   # people comment a lot less
     return user, post, liked, commented
