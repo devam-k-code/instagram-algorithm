@@ -129,6 +129,20 @@ def test_compare_matches_ranked_length_after_author_cap(app):
     assert result["random"] == pytest.approx(chance[sample].mean())
 
 
+@pytest.mark.parametrize("order", [[0, 3, 1, 4, 2], [4, 2, 0, 1, 3]])
+def test_compare_newest_uses_youngest_eligible_posts(app, monkeypatch, order):
+    _, _, model, _ = app
+    rng = np.random.default_rng(1)
+    world = make_world(rng, users=2, follows=1)
+    posts = Posts(author=np.array([0, 1, 1, 1, 1])[order], topic=np.zeros(5, dtype=int),
+                  age=np.array([0, 1, 2, 12, 24])[order])
+    chance = np.array([0.1, 0.2, 0.6, 0.9, 0.8])[order]
+    monkeypatch.setattr("feed.like_chance", lambda world, posts, user, post: chance[post])
+
+    result = compare(world, posts, model, rng, size=2)
+    assert result["newest"] == pytest.approx(((0.2 + 0.6) / 2 + 0.1) / 2)
+
+
 def test_compare_skips_users_without_candidates(app):
     _, _, model, _ = app
     rng = np.random.default_rng(1)
