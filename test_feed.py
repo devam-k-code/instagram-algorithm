@@ -3,7 +3,7 @@ import pytest
 
 from feed import WEIGHTS, calibration, candidates, compare, main, rank, setup
 from model import Model, like_rate
-from sim import Posts, like_chance, make_posts, make_world, sigmoid, simulate_views
+from sim import Posts, World, like_chance, make_posts, make_world, sigmoid, simulate_views
 
 
 @pytest.fixture(scope="module")
@@ -45,6 +45,23 @@ def test_best_feed_is_not_beaten(app):
     world, posts, model, rng = app
     result = compare(world, posts, model, rng)
     assert result["best"] >= max(result.values())
+
+
+def test_like_chance_depends_on_interest_quality_and_age():
+    world = World(
+        interests=np.array([[0.2, 0.8], [0.5, 0.5], [0.5, 0.5]]),
+        quality=np.array([0.0, 0.0, 1.0]),
+        follows=np.zeros((3, 3), dtype=bool),
+    )
+    posts = Posts(
+        author=np.array([1, 1, 2, 1]),
+        topic=np.array([0, 1, 0, 0]),
+        age=np.array([1, 1, 1, 24]),
+    )
+    base, more_interest, better_author, older = like_chance(world, posts, 0, np.arange(4))
+    assert more_interest > base
+    assert better_author > base
+    assert older < base
 
 
 def test_sigmoid_extreme_inputs():
