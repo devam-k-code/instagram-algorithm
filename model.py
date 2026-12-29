@@ -61,5 +61,9 @@ class Model:
 
     def predict(self, posts, user, post):
         """Chance of the interaction for each post."""
+        if np.any(np.asarray(user) < 0):
+            raise ValueError("user IDs must be non-negative")
+        if np.any(np.asarray(post) < 0):
+            raise ValueError("post IDs must be non-negative")
         user = np.full(len(post), user)
         return sigmoid(self.prepare(self.features(posts, user, post)) @ self.weights)

@@ -331,6 +331,16 @@ def test_second_half_labels_do_not_affect_topic_or_author_rates():
     np.testing.assert_array_equal(first.author_rate, second.author_rate)
 
 
+@pytest.mark.parametrize("user, post, field", [
+    (-1, [0, 1], "user"),
+    (0, [0, -1], "post"),
+])
+def test_predict_rejects_negative_ids(app, user, post, field):
+    _, posts, model, _ = app
+    with pytest.raises(ValueError, match=field):
+        model[0].predict(posts, user, np.array(post))
+
+
 def test_predictions_are_finite_when_posts_have_the_same_age():
     posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([5, 5]))
     user = np.zeros(4, dtype=int)
