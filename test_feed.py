@@ -11,6 +11,28 @@ def app():
     return setup(seed=1)
 
 
+def test_setup_trains_on_old_posts_and_returns_fresh_posts(monkeypatch):
+    old, fresh = object(), object()
+    batches = iter([old, fresh])
+    trained = []
+
+    def views(world, posts, rng):
+        assert posts is old
+        return [0], [0], [True], [False]
+
+    def fit(self, posts, user, post, labels, users):
+        trained.append(posts)
+        return self
+
+    monkeypatch.setattr("feed.make_posts", lambda world, rng: next(batches))
+    monkeypatch.setattr("feed.simulate_views", views)
+    monkeypatch.setattr(Model, "fit", fit)
+
+    _, posts, _, _ = setup()
+    assert trained == [old, old]
+    assert posts is fresh
+
+
 @pytest.mark.parametrize("seed", [1, 2, 3])
 def test_ranked_feed_beats_newest_and_random(seed):
     world, posts, model, rng = setup(seed)
