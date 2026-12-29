@@ -42,6 +42,12 @@ def test_like_chance_depends_on_interest_quality_and_age():
     assert older < base
 
 
+def test_single_user_follows_nobody(recwarn):
+    world = make_world(np.random.default_rng(1), users=1, follows=0)
+    assert world.follows.tolist() == [[False]]
+    assert not recwarn
+
+
 def test_simulate_views_only_shows_followed_authors():
     rng = np.random.default_rng(1)
     world = make_world(rng, users=10, follows=3)

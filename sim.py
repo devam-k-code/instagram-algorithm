@@ -30,6 +30,9 @@ def make_world(rng, users=DEFAULT_USERS, follows=30):
     interests = rng.dirichlet(np.full(len(TOPICS), 0.4), size=users)
     quality = rng.normal(size=users)
     following = np.zeros((users, users), dtype=bool)
+    if follows == 0:
+        return World(interests, quality, following)
+
     for user in range(users):
         # people mostly follow accounts that share their interests
         chance = np.exp(3 * interests @ interests[user])
