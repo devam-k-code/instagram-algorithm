@@ -65,5 +65,9 @@ class Model:
             raise ValueError("user IDs must be non-negative")
         if np.any(np.asarray(post) < 0):
             raise ValueError("post IDs must be non-negative")
+        if np.any(np.asarray(user) >= len(self.topic_rate)):
+            raise ValueError("user IDs must be less than users")
+        if np.any(np.asarray(post) >= len(posts.author)):
+            raise ValueError("post IDs must be less than the post count")
         user = np.full(len(post), user)
         return sigmoid(self.prepare(self.features(posts, user, post)) @ self.weights)

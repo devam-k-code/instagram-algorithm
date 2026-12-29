@@ -377,6 +377,23 @@ def test_predict_rejects_negative_ids(app, user, post, field):
         model[0].predict(posts, user, np.array(post))
 
 
+def test_predict_user_id_bounds(app):
+    _, posts, model, _ = app
+    users = len(model[0].topic_rate)
+    post = np.array([0])
+    assert np.isfinite(model[0].predict(posts, users - 1, post)[0])
+    with pytest.raises(ValueError, match="user"):
+        model[0].predict(posts, users, post)
+
+
+def test_predict_post_id_bounds(app):
+    _, posts, model, _ = app
+    count = len(posts.author)
+    assert np.isfinite(model[0].predict(posts, 0, np.array([count - 1]))[0])
+    with pytest.raises(ValueError, match="post"):
+        model[0].predict(posts, 0, np.array([0, count]))
+
+
 def test_predictions_are_finite_when_posts_have_the_same_age():
     posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([5, 5]))
     user = np.zeros(4, dtype=int)
