@@ -273,8 +273,14 @@ def test_fit_rejects_mismatched_lengths(n_user, n_post, n_labels):
     ([0, -1], [0, 0], "user"),
     ([0, 0], [-1, 0], "post"),
     ([0, 0], [0, -1], "post"),
+    ([2, 0], [0, 0], "user"),
+    ([0, 2], [0, 0], "user"),
+    ([0, 0], [1, 0], "post"),
+    ([0, 0], [0, 1], "post"),
+    ([3, 0], [0, 0], "user"),
+    ([0, 0], [0, 2], "post"),
 ])
-def test_fit_rejects_negative_ids(user, post, field):
+def test_fit_rejects_out_of_range_ids(user, post, field):
     posts = Posts(author=np.array([1]), topic=np.array([0]), age=np.array([2]))
     liked = np.array([True, False])
     with pytest.raises(ValueError, match=field):

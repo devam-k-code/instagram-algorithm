@@ -23,6 +23,10 @@ class Model:
             raise ValueError("user IDs must be non-negative")
         if np.min(post) < 0:
             raise ValueError("post IDs must be non-negative")
+        if np.max(user) >= users:
+            raise ValueError("user IDs must be less than users")
+        if np.max(post) >= len(posts.author):
+            raise ValueError("post IDs must be less than the post count")
         if not np.isin(labels, [0, 1]).all():
             raise ValueError("labels must be 0 or 1")
 
