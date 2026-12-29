@@ -353,6 +353,17 @@ def test_fit_accepts_binary_labels(dtype):
     assert np.isfinite(model.weights).all()
 
 
+def test_fit_predicts_the_same_with_list_and_array_labels():
+    posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([2, 5]))
+    user = np.zeros(4, dtype=int)
+    post = np.array([0, 1, 0, 1])
+    labels = [1, 0, 1, 0]
+
+    first = Model().fit(posts, user, post, labels, users=3)
+    second = Model().fit(posts, user, post, np.array(labels), users=3)
+    np.testing.assert_array_equal(first.predict(posts, 0, post), second.predict(posts, 0, post))
+
+
 def test_second_half_labels_do_not_affect_topic_or_author_rates():
     posts = Posts(author=np.array([1, 2]), topic=np.array([0, 1]), age=np.array([2, 5]))
     user = np.zeros(4, dtype=int)

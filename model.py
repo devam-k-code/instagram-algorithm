@@ -8,7 +8,7 @@ def like_rate(index, liked, shape):
     views, likes = np.zeros(shape), np.zeros(shape)
     np.add.at(views, index, 1)
     np.add.at(likes, index, liked)
-    return (likes + 5 * liked.mean()) / (views + 5)
+    return (likes + 5 * np.mean(liked)) / (views + 5)
 
 
 class Model:
