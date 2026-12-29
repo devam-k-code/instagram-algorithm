@@ -15,6 +15,8 @@ class Model:
     """Logistic regression on what the app can actually see."""
 
     def fit(self, posts, user, post, labels, users):
+        if np.ndim(user) != 1 or np.ndim(post) != 1 or np.ndim(labels) != 1:
+            raise ValueError("user, post and labels must be one-dimensional")
         if not len(user) == len(post) == len(labels):
             raise ValueError("user, post and labels must have the same length")
         if len(user) < 2:

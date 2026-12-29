@@ -258,6 +258,17 @@ def test_fit_rejects_too_few_views(views):
         Model().fit(posts, user, post, liked, users=2)
 
 
+@pytest.mark.parametrize("user, post, labels", [
+    ([[0], [1]], [0, 0], [1, 0]),
+    ([0, 1], [[0], [0]], [1, 0]),
+    ([0, 1], [0, 0], [[1], [0]]),
+])
+def test_fit_rejects_column_vectors(user, post, labels):
+    posts = Posts(author=np.array([1]), topic=np.array([0]), age=np.array([2]))
+    with pytest.raises(ValueError, match="one-dimensional"):
+        Model().fit(posts, np.array(user), np.array(post), np.array(labels), users=2)
+
+
 @pytest.mark.parametrize("n_user, n_post, n_labels", [(2, 3, 3), (3, 2, 3), (3, 3, 2)])
 def test_fit_rejects_mismatched_lengths(n_user, n_post, n_labels):
     posts = Posts(author=np.array([1]), topic=np.array([0]), age=np.array([2]))
