@@ -388,6 +388,13 @@ def test_predict_rejects_negative_ids(app, user, post, field):
         model[0].predict(posts, user, np.array(post))
 
 
+@pytest.mark.parametrize("post", [[[0, 1]], [[0], [1]]])
+def test_predict_rejects_multidimensional_posts(app, post):
+    _, posts, model, _ = app
+    with pytest.raises(ValueError, match="post must be one-dimensional"):
+        model[0].predict(posts, 0, np.array(post))
+
+
 def test_predict_user_id_bounds(app):
     _, posts, model, _ = app
     users = len(model[0].topic_rate)

@@ -61,6 +61,8 @@ class Model:
 
     def predict(self, posts, user, post):
         """Chance of the interaction for each post."""
+        if np.ndim(post) > 1:
+            raise ValueError("post must be one-dimensional")
         if np.any(np.asarray(user) < 0):
             raise ValueError("user IDs must be non-negative")
         if np.any(np.asarray(post) < 0):
